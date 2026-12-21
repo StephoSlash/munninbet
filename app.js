@@ -126,7 +126,7 @@ function render(){
   const valid=$('#stake').validity.valid&&$('#stake').value!==''
   info.textContent=commands?'Tap a command to copy it. Use !bet 25 1 for a home win or !livebet 25 nexth for the next home goal.':!allow()?'Reference prices only. Live selections are unavailable. Check !odds or !liveodds in chat.':!valid?'Choose a whole number from 1 to 250.':'Prices can change before you send. The bot in chat confirms your price and stake.'
   for(const [title,items] of odds?groups():Object.entries(guide)){
-   const list=items.filter(([code,name])=>(title+' !'+code+' '+name).toLowerCase().includes(q))
+   const list=items.filter(([code])=>code!=="season"||!data.sandbox).filter(([code,name])=>(title+' !'+code+' '+name).toLowerCase().includes(q))
    if(!list.length)continue
    const e=node('details'),head=node('summary',title)
    head.append(node('small',list.length))
@@ -175,6 +175,11 @@ async function refresh(){
   const d=await r.json()
   if(d.schema===1&&Number.isFinite(d.updated)&&(!data.updated||d.updated>=data.updated)){
     const same=JSON.stringify({...d,updated:0})===JSON.stringify({...data,updated:0})
+    if(d.fixture!==data.fixture){
+      if(/^!(live)?bet /.test($('#cmd').value)){$('#cmd').value='!odds';selected='';$('#copied').textContent=''}
+      $('#search').value=''
+      opened.clear()
+    }
     data=d
     if(same&&lastState===state())board()
     else render()
