@@ -151,9 +151,9 @@ function render(){
   else info.textContent='Verified match totals appear when available. Pre-match notes are shown below.'
   for(const d of data.preview||[])stats(d.title,d.columns,d.rows,d.note,d.sides)
  }else if(tab==='Leaderboard'){
-  info.textContent='Top 10 by available RavenCoins. Holds and open stakes reduce your balance.'
+  info.textContent='Anonymous top 10 · Balances rounded down to the nearest 100 RavenCoins. See !richlist in chat for names.'
   if(!data.leaders?.length)textBlock('No ranked viewers yet','Use !coins during the stream to join the table.')
-  else stats('RavenCoins',['Viewer','Balance'],data.leaders.map((x,i)=>['#'+(i+1)+'   '+x.name,fmt(x.coins)]))
+  else stats('RavenCoins',['Viewer','Balance'],data.leaders.map((x,i)=>['#'+(i+1)+'   '+x.name,fmt(x.coins)+'–'+fmt(x.coins+99)]))
  }else{
   const prev=data.previous
   if(prev?.teams){
