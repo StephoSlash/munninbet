@@ -1,7 +1,8 @@
 'use strict'
 const $=q=>document.querySelector(q)
 const node=(tag,text='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
-const url='https://raw.githubusercontent.com/StephoSlash/munninbet/live/match.json'
+const publicFeed=''
+const url=location.hostname==='stephoslash.github.io'?publicFeed:'/match.json'
 const sections=['Commands','Odds','Match stats','Leaderboard','Results']
 const guide={
 'RavenCoins':[['coins','Your balance'],['daily','Daily bonus'],['bets','Your tickets and returns'],['richlist','Leading viewers']],
@@ -30,7 +31,7 @@ function age(){return Date.now()/1000-data.updated}
 function state(){
  if(!data.updated)return 'No feed'
  if(data.status==='offline')return 'Offline'
- if(age()>50||age()<-8)return 'Delayed'
+ if(age()>10||age()<-8)return 'Delayed'
  if(data.status==='settle')return 'Full time'
  if(data.status==='open')return data.deadline&&data.deadline<=Date.now()/1000?'Closed':'Pre-match'
  if(data.live?.score)return data.liveBet==='open'?'Live':'Live · '+(data.liveBet||'closed')
@@ -152,7 +153,7 @@ function render(){
   for(const d of data.preview||[])stats(d.title,d.columns,d.rows,d.note,d.sides)
  }else if(tab==='Leaderboard'){
   info.textContent='Anonymous top 10 · Balances rounded down to the nearest 100 RavenCoins. See !richlist in chat for names.'
-  if(!data.leaders?.length)textBlock('No ranked viewers yet','Use !coins during the stream to join the table.')
+  if(age()>10||!data.leaders?.length)textBlock('No ranked viewers yet','Use !coins during the stream to join the table.')
   else stats('RavenCoins',['Viewer','Balance'],data.leaders.map((x,i)=>['#'+(i+1)+'   '+x.name,fmt(x.coins)+'–'+fmt(x.coins+99)]))
  }else{
   const prev=data.previous
@@ -166,19 +167,25 @@ function render(){
 }
 $('#search').oninput=render;$('#stake').oninput=render
 async function refresh(){
- if(busy)return
+ if(busy||!url)return
  busy=true
  try{
-  const r=await fetch(url+'?v='+Math.floor(Date.now()/15000),{cache:'no-store',signal:AbortSignal.timeout(8500)})
+  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(4000)})
   if(!r.ok)throw Error('Feed unavailable')
   const d=await r.json()
-  if(d.schema===1&&(!data.updated||d.updated>data.updated)){data=d;render()}
+  if(d.schema===1&&Number.isFinite(d.updated)&&(!data.updated||d.updated>=data.updated)){
+    const same=JSON.stringify({...d,updated:0})===JSON.stringify({...data,updated:0})
+    data=d
+    if(same&&lastState===state())board()
+    else render()
+  }
  }catch{if(!data.updated)$('#stamp').textContent='Feed unavailable · Commands still work'}
  finally{busy=false}
 }
 $('#refresh').onclick=refresh
 render();refresh()
-setInterval(()=>{if(!document.hidden)refresh()},15000)
-setInterval(()=>{if(lastState!==state())render()},1000)
+setInterval(()=>{if(!document.hidden)refresh()},2000)
+setInterval(()=>{if(age()>10&&data.leaders?.length){data.leaders=[];render()}
+ else if(lastState!==state())render()},1000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 
