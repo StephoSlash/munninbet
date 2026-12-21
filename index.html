@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MunninBet · Match centre</title>
+<meta name="description" content="StephoSlash's football match centre. Explore the numbers, compare RavenCoin odds and copy commands for Twitch chat.">
+<meta name="theme-color" content="#11131e"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<header><div class="wrap head"><a class="brand" href="./" aria-label="MunninBet home"><svg width="41" height="38" viewBox="0 0 42 38" aria-hidden="true"><path fill="#b9a2ff" d="M1 4l16 5 7-6 10 2 7 9-10-2-9 12-4 12-4-10L2 17l12 3L6 12l10 3Z"/><path fill="#191627" d="M26 7l5 1-3 2z"/></svg>MUNNIN<span>BET</span></a><a class="twitch" href="https://www.twitch.tv/stephoslash" target="_blank" rel="noopener">StephoSlash on Twitch ↗</a></div></header>
+<div class="wrap">
+<div class="notice">Twitch entertainment only. RavenCoins have no cash value. I strongly recommend never gambling with real money.</div>
+<div class="layout"><main>
+<div class="board"><div class="meta"><span id="league">MATCH CENTRE</span><strong id="status">Connecting…</strong></div>
+<div id="match"></div>
+<div class="bar"><span id="stamp">Waiting for the tracker</span><button id="refresh">↻ Refresh</button></div></div>
+<nav id="tabs" aria-label="Match centre"></nav>
+<div class="tools"><input type="search" id="search" placeholder="Find a command, player or market" aria-label="Search"><label id="stakeLabel">Stake <input id="stake" type="number" min="1" max="250" step="1" value="25"></label></div>
+<p id="info"></p><div id="view"></div>
+</main><aside>
+<div class="tray"><div class="meta"><span>YOUR CHAT COMMAND</span><span id="copied" role="status"></span></div>
+<div class="copy"><input readonly id="cmd" value="!odds" aria-label="Selected command"><button id="copy">Copy</button></div>
+<p>Choose a command, paste it into Twitch chat and press Enter. Only you can send it.</p>
+<div id="quick"></div></div>
+<div class="chatbox"><div class="meta"><span>STREAM CHAT</span><a href="https://www.twitch.tv/popout/stephoslash/chat?popout=" target="_blank" rel="noopener">Open chat ↗</a></div>
+<div id="chat"><button id="load">Load Twitch chat</button><p>Connect to Twitch to chat here.</p></div></div>
+</aside></div>
+<footer>Virtual points only · One selection per market · 1–250 RavenCoins · Live requests need a 10-second check. Use !bets to confirm. The bot in chat has the latest prices.</footer>
+</div><div id="toast" hidden></div></body></html>
