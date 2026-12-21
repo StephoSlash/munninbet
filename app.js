@@ -2,14 +2,8 @@
 const $=q=>document.querySelector(q)
 const node=(tag,text='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
 const local=location.hostname==='127.0.0.1'||location.protocol==='file:'
-const url=local?'/match.json':''
-const sections=local?['Commands','Odds','Match stats','Leaderboard','Results']:['Commands']
-if(!local){
- document.title='MunninBet · Twitch commands'
- $('#tabs').style.display='none'
- $('#refresh').style.display='none'
- $('#search').placeholder='Find a Twitch command'
-}
+const url=local?'/match.json':'https://stephan-privat.tail19e876.ts.net:8443/match.json'
+const sections=['Commands','Odds','Match stats','Leaderboard','Results']
 const guide={
 'RavenCoins':[['coins','Your balance'],['daily','Daily bonus'],['bets','Your tickets and returns'],['richlist','Leading viewers']],
 'Before kick-off':[['odds','Match odds'],['markets','Goals and both teams to score'],['markets 2','More match markets'],['markets 3','Cards, shots and assists'],['markets 4','Set pieces and possession'],['scores','Correct scores'],['season','Promotion and title'],['markets verify','How tickets settle']],
@@ -35,7 +29,7 @@ let data={},tab='Commands',busy=false,timer,selected='',lastState='',opened=new 
 const fmt=x=>Number(x).toLocaleString('en-GB')
 function age(){return Date.now()/1000-data.updated}
 function state(){
- if(!data.updated)return 'No feed'
+ if(!data.updated)return 'Off air'
  if(data.status==='offline')return 'Offline'
  if(age()>10||age()<-8)return 'Delayed'
  if(data.status==='settle')return 'Full time'
@@ -72,12 +66,6 @@ for(const t of sections){
  const b=node('button',t);b.onclick=()=>{tab=t;$('#search').value='';render()};$('#tabs').append(b)
 }
 function board(){
- if(!local){
-   $('#league').textContent='TWITCH COMMAND GUIDE'
-   $('#status').textContent='StephoSlash'
-   $('#stamp').textContent='Use !odds, !livestats and !richlist in chat for the latest numbers.'
-   return
- }
  const status=state()
  $('#league').textContent=[data.competition,data.day?'Day '+data.day:''].filter(Boolean).join('  ·  ')||'Match centre'
  $('#status').textContent=status
@@ -164,7 +152,7 @@ function render(){
   else info.textContent='Verified match totals appear when available. Pre-match notes are shown below.'
   for(const d of data.preview||[])stats(d.title,d.columns,d.rows,d.note,d.sides)
  }else if(tab==='Leaderboard'){
-  info.textContent='Top 10 · Current RavenCoin balances · Local view'
+  info.textContent='Top 10 · Current RavenCoin balances'
   if(age()>10||!data.leaders?.length)textBlock('No ranked viewers yet','Use !coins during the stream to join the table.')
   else stats('RavenCoins',['Viewer','Balance'],data.leaders.map((x,i)=>['#'+(i+1)+'   '+x.name,fmt(x.coins)]))
  }else{
@@ -191,15 +179,15 @@ async function refresh(){
     if(same&&lastState===state())board()
     else render()
   }
- }catch{if(!data.updated)$('#stamp').textContent='Feed unavailable · Commands still work'}
+ }catch{if(!data.updated)$('#stamp').textContent='Waiting for live coverage · Commands still work'}
  finally{busy=false}
 }
 $('#refresh').onclick=refresh
-render();if(local){refresh()
+render();refresh()
 setInterval(()=>{if(!document.hidden)refresh()},2000)
 setInterval(()=>{if(age()>10&&data.leaders?.length){data.leaders=[];render()}
+ else if(!local&&age()>25&&data.updated){data={};render()}
  else if(lastState!==state())render()},1000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 
 
-}
