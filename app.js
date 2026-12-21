@@ -7,7 +7,7 @@ const sections=['Commands','Odds','Match stats','Leaderboard','Results']
 const guide={
 'RavenCoins':[['coins','Your balance'],['daily','Daily bonus'],['bets','Your tickets and returns'],['richlist','Leading viewers']],
 'Before kick-off':[['odds','Match odds'],['markets','Goals and both teams to score'],['markets 2','More match markets'],['markets 3','Cards, shots and assists'],['markets 4','Set pieces and possession'],['scores','Correct scores'],['season','Promotion and title'],['markets verify','How tickets settle']],
-'During the game':[['liveodds','Live odds and availability'],['livestats','Live match totals'],['liveodds stats','Live stat lines'],['liveodds scores','Live score predictions'],['liveodds 2-1','Check a particular score']],
+'During the game':[['liveodds','Live odds and availability'],['livestats','Live match totals'],['liveplayers','Player leaders'],['liveplayers h9','Live stats for home player 9'],['liveodds stats','Live stat lines'],['liveodds scores','Live score predictions'],['liveodds 2-1','Check a particular score']],
 'Players':[['scorer h','First scorer · home'],['scorer a','First scorer · away'],['anytime h','Anytime · home'],['anytime a','Anytime · away'],['markets two','Two or more goals'],['assists h','Home assist picks'],['assists a','Away assist picks'],['playerform h9','Player history · home player 9']],
 'Match notes':[['form','Last five league games'],['teamform','Club history'],['leagueform','League averages'],['news','Career news'],['pundit','Ask Munnin'],['model','Forecast history'],['model stats','Stat accuracy'],['matchcentre','Get the link to this page']],
 'More stats':[['cards','Cards'],['shots','Attempts and shots on target'],['corners','Corners'],['freekicks','Free kicks'],['offsides','Offsides'],['possession','Possession']]}
@@ -150,6 +150,14 @@ function render(){
   const rows=Object.entries(data.stats||{}).map(([k,v])=>[names[k]||k,v])
   if(rows.length)stats(data.final?'Final totals':'Match totals',['Statistic','Total'],rows,'Combined team totals unless specified.')
   else info.textContent='Verified match totals appear when available. Pre-match notes are shown below.'
+  if(age()<=10&&data.playerStats?.length){
+   for(const side of [0,1]){
+    const names=data.playerStats.filter(p=>p.side===side)
+    if(names.length)stats(data.teams[side].name+' · Live players',['Player','G','A','Shots','On target','Passes','YC','RC','OG'],
+     names.map(p=>[(p.code?p.code+' · ':'')+p.name,p.goals,p.assists,p.shots,p.target,p.passes,p.yellow,p.red,p.own]),
+     'Active players · Goals, assists, attempts, passes, cards and own goals')
+   }
+  }else if(data.live?.score)textBlock('Player stats pending','Waiting for a verified FL27 update.')
   for(const d of data.preview||[])stats(d.title,d.columns,d.rows,d.note,d.sides)
  }else if(tab==='Leaderboard'){
   info.textContent='Top 10 · Current RavenCoin balances'
@@ -190,7 +198,7 @@ async function refresh(){
 $('#refresh').onclick=refresh
 render();refresh()
 setInterval(()=>{if(!document.hidden)refresh()},2000)
-setInterval(()=>{if(age()>10&&data.leaders?.length){data.leaders=[];render()}
+setInterval(()=>{if(age()>10&&(data.leaders?.length||data.playerStats?.length)){data.leaders=[];data.playerStats=[];render()}
  else if(!local&&age()>25&&data.updated){data={};render()}
  else if(lastState!==state())render()},1000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
